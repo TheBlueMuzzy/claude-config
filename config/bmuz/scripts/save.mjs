@@ -215,7 +215,9 @@ function afterSave() {
   if (mine.length) {
     const push = run('bash', [sync, 'push', summary], { timeout: 120_000 })
     if (/^PUSHED/m.test(push.out)) say(`Setup synced to the laptop (${mine.length} file${mine.length === 1 ? '' : 's'}: ${mine.slice(0, 4).map(l => l.slice(9)).join(', ')}${mine.length > 4 ? ', …' : ''})`)
-    else if (!/NOTHING-TO-PUSH/.test(push.out)) say(`⚠ setup sync push failed:\n${tail(push.out, 4)}`)
+    // git's "LF will be replaced by CRLF" warnings are dropped so the real refusal shows (2026-12-01: four of them hid
+    // GG15's "say what it replaces" refusal of a sync commit that added new hook rules)
+    else if (!/NOTHING-TO-PUSH/.test(push.out)) say(`⚠ setup sync push failed:\n${tail(push.out.split(/\r?\n/).filter(l => !/LF will be replaced by CRLF|CRLF will be replaced by LF/.test(l)).join('\n'), 4)}\n  → a summary for a save that adds a hook rule needs "Replaces: …" in it (GG15) — or push ~/.claude-config by hand`)
   }
   if (theirs.length) say(`Setup: ${theirs.length} file(s) only in ~/.claude-config (retired here on purpose, or added on the other machine) — mention once, never delete without asking`)
 }
