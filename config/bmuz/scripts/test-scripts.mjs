@@ -3,7 +3,7 @@
 import { execFileSync, spawnSync } from 'node:child_process'
 import { copyFileSync, mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, utimesSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, dirname } from 'node:path'
+import { join, dirname, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const SCRIPTS = dirname(fileURLToPath(import.meta.url))
@@ -1887,8 +1887,103 @@ function testTemplates() {
   rmSync(root, { recursive: true, force: true })
 }
 
+// claude-md-check.mjs (framework F239): every pointer in the CLAUDE.md files — a path, a hook, a rule, a /command —
+// checked against this machine. A made-up home folder: a good and a broken pointer of each kind.
+function testClaudeMdCheck() {
+  console.log('claude-md-check — CLAUDE.md pointers checked against reality')
+  const home = mkdtempSync(join(tmpdir(), 'bmuz-claudemd-'))
+  const claude = join(home, '.claude')
+  const dev = join(home, 'Documents', 'dev')
+  // what the pointers point at
+  write(join(claude, 'config', 'bmuz', 'PROJECT-FILES.md'), '#\n')
+  write(join(claude, 'config', 'bmuz', 'DEVKIT.md'), '#\n')
+  write(join(claude, 'config', 'bmuz', 'templates', 'handoff.md'), '#\n')
+  write(join(claude, 'config', 'bmuz', 'session-start.sh'), '#\n')
+  write(join(claude, 'config', 'bmuz', 'hooks', 'guard-git.mjs'), '//\n')
+  write(join(claude, 'config', 'bmuz', 'hooks', 'stop-unsaved.mjs'), '//\n')
+  write(join(claude, 'config', 'bmuz', 'hooks', 'handoff-check.mjs'), '//\n')
+  write(join(claude, 'config', 'bmuz', 'hooks', 'rules', 'handoff-check', 'HC11.idea-landed.mjs'), '//\n')
+  write(join(claude, 'skills', 'ideate', 'SKILL.md'), '---\nname: ideate\n---\n')
+  write(join(claude, 'skills', 'save', 'SKILL.md'), '---\nname: save\n---\n')
+  const plugin = join(home, 'plugcache', 'frontend-design')
+  write(join(plugin, 'skills', 'frontend-design', 'SKILL.md'), '---\nname: frontend-design\n---\n')
+  write(join(claude, 'plugins', 'installed_plugins.json'), JSON.stringify({ version: 2, plugins: { 'frontend-design@official': [{ installPath: plugin }] } }))
+  write(join(dev, 'HUB.md'), '#\n')
+  const game = join(dev, 'games', 'foo')
+  write(join(game, '.planning', 'STATE.md'), '#\n')
+  write(join(game, 'content', 'feel.json'), '{}')
+  write(join(game, 'version.json'), '{}')
+  write(join(game, 'Assets', 'Scripts', 'Player.cs'), '//\n')
+
+  write(join(claude, 'CLAUDE.md'), [
+    '# Prefs', //                                                                                         1
+    '- Plan rules: `config/bmuz/PROJECT-FILES.md` · Dev Kit: `DEVKIT.md` ③', //                              2 good, good
+    '- Why: `references/gone.md` ③', //                                                                     3 BROKEN path
+    '- The card in `config/bmuz/templates/handoff.md` ② (handoff-check HC11: an idea that never landed)', //  4 good path, hook, rule
+    '- Everything lives under `~/Documents/dev/`; the list: `dev/HUB.md` ③', //                              5 good ~, good dev/
+    '- Old notes in `~/Documents/nowhere/notes.md` ③', //                                                    6 BROKEN ~ path
+    '- Session start ① (session-start.sh) · the end ① (stop-unsaved, ghost-hook)', //                         7 good, good, BROKEN hook
+    '- Undo ① (guard-git refuses reset --hard, force-push) · old rule ② (guard-git GG99 says so)', //          8 force-push is a word; BROKEN rule
+    '- Commands: `/ideate`, /save, /help, /frontend-design, /nosuch ③', //                                    9 skill, skill, built-in, plugin, BROKEN
+    '- Values live in `content/` JSON; projects with `version.json`; its `.planning/STATE.md` ③', //           10 names every game has
+    '- One branch `dev/<milestone>`, the old one is branch `archive/old-v1` ③', //                             11 a placeholder, a branch
+    '- Not commands: /c/Users/x, and/or, https://example.com/abc, 3/4 ③', //                                   12 nothing
+    '- Bare config/bmuz/MISSING.md in plain words ③', //                                                      13 BROKEN unbackticked
+    '```', '/ghost `~/nothing/at/all.md`', '```', //                                                          14–16 a code block: not read
+    `- PC help: \`${join(home, 'Desktop', 'PC-Help')}${sep}\` — read \`PC-STATUS.md\` first ③`, //            17 a name in the folder before it
+    '- Old GSD projects (`phases/`) get converted ③', //                                                      18 GSD keeps it in .planning/
+    '- The /command route looked like typing ③', //                                                           19 a word, not a command
+    '',
+  ].join('\n'))
+  write(join(home, 'Desktop', 'PC-Help', 'PC-STATUS.md'), '#\n')
+  write(join(game, '.planning', 'phases', '01-x', 'PLAN.md'), '#\n')
+  write(join(game, 'CLAUDE.md'), [
+    '# Foo', //                                                                                    1
+    '- Start from `.planning/STATE.md`; the engine is `src/hooks/useThing.ts`', //                   2 good relative, BROKEN relative
+    '- Bump the version in `Player.cs:129`; the old menu was `Ghost.cs`', //                        3 found deeper in the game, BROKEN
+    '- Shaders need `Unlit/Transparent`; call `Shader.Find()`', //                                  4 not paths
+    `- The hub, written in full: ${join(dev, 'HUB.md')}`, //                                         5 good absolute
+    '',
+  ].join('\n'))
+  // never read: a package's, a worktree's, a scratch folder's
+  write(join(game, 'node_modules', 'pkg', 'CLAUDE.md'), '`nothing/here.md`\n')
+  write(join(game, '.claude', 'worktrees', 'w1', 'CLAUDE.md'), '`nothing/here.md`\n')
+  write(join(game, '.scratch', 'CLAUDE.md'), '`nothing/here.md`\n')
+  const env = { BMUZ_HOME: home }
+
+  const json = script('claude-md-check.mjs', ['--json'], { env })
+  let report = null
+  try { report = JSON.parse(json.out) } catch { /* shown below */ }
+  expect('--json runs (exit 0) and is JSON', json.code === 0 && report !== null, json.out)
+  const files = (report?.files || []).map(f => f.split('\\').join('/'))
+  expect('…reads ~/.claude/CLAUDE.md and the game\'s, never node_modules / .claude worktrees / .scratch', files.length === 2 && files.some(f => f.endsWith('.claude/CLAUDE.md')) && files.some(f => f.endsWith('games/foo/CLAUDE.md')), files)
+  const found = (report?.findings || []).map(f => f.pointer).sort()
+  const want = ['/nosuch', 'Ghost.cs', 'config/bmuz/MISSING.md', 'ghost-hook', 'guard-git GG99', 'references/gone.md', 'src/hooks/useThing.ts', '~/Documents/nowhere/notes.md'].sort()
+  expect('…exactly the 8 broken pointers, one of each kind (path, ~ path, hook, rule, /command, unbackticked, relative, bare name)', JSON.stringify(found) === JSON.stringify(want), found)
+  const gone = report?.findings?.find(f => f.pointer === 'references/gone.md')
+  expect('…each finding has its file, line number, kind and the line text', gone && gone.line === 3 && gone.kind === 'path' && /CLAUDE\.md$/.test(gone.file) && gone.text.includes('Why:'), gone)
+  expect('…kinds: hook, rule, command', report?.findings?.find(f => f.pointer === 'ghost-hook')?.kind === 'hook' && report?.findings?.find(f => f.pointer === 'guard-git GG99')?.kind === 'rule' && report?.findings?.find(f => f.pointer === '/nosuch')?.kind === 'command', report?.findings)
+  expect('…the game\'s finding on its own line 2', report?.findings?.find(f => f.pointer === 'src/hooks/useThing.ts')?.line === 2)
+  expect('…the good pointers were checked too (not just skipped)', (report?.checked || 0) >= 20, report?.checked)
+
+  const plain = script('claude-md-check.mjs', [], { env })
+  expect('plain words: exit 0, the count, each broken line with its number and text', plain.code === 0 && /8 point to nothing/.test(plain.out) && /line 3 .*references\/gone\.md/.test(plain.out) && /Why:/.test(plain.out), plain.out)
+  expect('…files shown from ~ (never this machine\'s user name)', /~[\\/]\.claude[\\/]CLAUDE\.md/.test(plain.out) && !plain.out.includes(home), plain.out)
+
+  // all fixed → says so; no CLAUDE.md at all → says so; both exit 0 (a report, not a gate)
+  const clean = mkdtempSync(join(tmpdir(), 'bmuz-claudemd-clean-'))
+  write(join(clean, '.claude', 'config', 'bmuz', 'DEVKIT.md'), '#\n')
+  write(join(clean, '.claude', 'CLAUDE.md'), '- Dev Kit: `DEVKIT.md` · /help ③\n')
+  const ok = script('claude-md-check.mjs', [], { env: { BMUZ_HOME: clean } })
+  expect('every pointer good → "all point to something", exit 0', ok.code === 0 && /all point to something/.test(ok.out), ok.out)
+  const none = script('claude-md-check.mjs', [], { env: { BMUZ_HOME: join(clean, 'nobody') } })
+  expect('no CLAUDE.md anywhere → says so, exit 0', none.code === 0 && /no CLAUDE\.md/i.test(none.out), none.out)
+  rmSync(home, { recursive: true, force: true })
+  rmSync(clean, { recursive: true, force: true })
+}
+
 const only = process.argv[2]
-const suites = { 'framework-around': testFrameworkAround, 'install-module': testInstallModule, release: testRelease, 'release-gates': testReleaseGates, 'release-module-list': testReleaseModuleList, 'release-crash-maps': testReleaseCrashMaps,'checks-gate': testChecksGate, save: testSave, 'save-triggers': testSaveTriggers, 'config-sync': testConfigSync, 'sprint-helpers': testSprintHelpers, 'archive-retro': testArchiveRetro, 'stop-servers': testStopServers, 'port-preflight': testPortPreflight, 'no-shell': testNoShell,'ppp-framework': testPppFramework, merge: testMerge, 'live-check': testLiveCheck, rollback: testRollback, 'script-commit-guards': testScriptCommitGuards, 'release-playtest': testReleasePlaytest, 'release-stage-checks': testReleaseStageChecks, 'release-notes': testReleaseNotes, 'deps-check': testDepsCheck, extract: testExtract, 'hook-history': testHookHistory, 'removal-pass': testRemovalPass, templates: testTemplates }
+const suites = { 'framework-around': testFrameworkAround, 'install-module': testInstallModule, release: testRelease, 'release-gates': testReleaseGates, 'release-module-list': testReleaseModuleList, 'release-crash-maps': testReleaseCrashMaps,'checks-gate': testChecksGate, save: testSave, 'save-triggers': testSaveTriggers, 'config-sync': testConfigSync, 'sprint-helpers': testSprintHelpers, 'archive-retro': testArchiveRetro, 'stop-servers': testStopServers, 'port-preflight': testPortPreflight, 'no-shell': testNoShell,'ppp-framework': testPppFramework, merge: testMerge, 'live-check': testLiveCheck, rollback: testRollback, 'script-commit-guards': testScriptCommitGuards, 'release-playtest': testReleasePlaytest, 'release-stage-checks': testReleaseStageChecks, 'release-notes': testReleaseNotes, 'deps-check': testDepsCheck, extract: testExtract, 'hook-history': testHookHistory, 'removal-pass': testRemovalPass, templates: testTemplates, 'claude-md-check': testClaudeMdCheck }
 if (only && !suites[only]) { console.log(`✗ no suite "${only}" — the suites: ${Object.keys(suites).join(', ')}`); process.exit(1) } // a typo isn't "0 failed"
 for (const [name, run] of Object.entries(suites)) if (!only || only === name) await run()
 console.log(`\n${passed} passed, ${failed} failed`)

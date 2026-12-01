@@ -127,10 +127,13 @@ export function stopVerdict(hook, input, problems, { max = 3 } = {}) {
 }
 
 // --- files that must never be committed (F78) ------------------------------------
-// One list for guard-git (refuses the commit) and save.mjs (refuses the save): .env files (but .env.example / .sample /
-// .template are fine), keys (*.pem, *.key), credentials.json, client_secret*.json, secrets.json, wrangler's local
-// secrets (.dev.vars), and Playwright's leftovers (.playwright-mcp/). Paths are repo-relative with forward slashes.
-export const NEVER_COMMIT = /(^|\/)(\.env(\.(?!example$|sample$|template$)[^/]*)?|.*\.pem|.*\.key|credentials\.json|client_secret.*\.json|secrets\.json|\.dev\.vars|\.playwright-mcp(\/.*)?)$/
+// One list for guard-git (refuses the commit), save.mjs (refuses the save) and GE12 (refuses reading it): .env files,
+// keys (*.pem, *.key, ssh's id_rsa / id_ed25519 / id_ecdsa / id_dsa — not the .pub halves), credentials.json and
+// .credentials.json, client_secret*.json, secrets.json, wrangler's local secrets (.dev.vars), and Playwright's
+// leftovers (.playwright-mcp/). Any name ending in .example / .sample / .template is fine (.env.production.example), and so is a
+// TypeScript declaration (.env.d.ts).
+// Any case (.ENV, server.PEM — Windows doesn't care). Paths with forward slashes. (F238 fix pass, review 2026-12-01)
+export const NEVER_COMMIT = /^(?!.*\.(example|sample|template|d\.ts)$)(?:.*\/)?(\.env(\.[^/]*)?|[^/]*\.pem|[^/]*\.key|\.?credentials\.json|client_secret[^/]*\.json|secrets\.json|\.dev\.vars|id_(rsa|ed25519|ecdsa|dsa)|\.playwright-mcp(\/.*)?)$/i
 
 // --- reading the conversation log (Stop hooks) ----------------------------------
 

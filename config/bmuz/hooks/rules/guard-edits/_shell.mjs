@@ -3,6 +3,29 @@
 
 export const CODE_FILE = /\.(m?[jt]sx?|c[jt]s|css|py|ps1|sh)\b/
 
+// A command's name without the folder in front or .exe: `/usr/bin/rm` → rm, `C:\Windows\System32\cmd.exe` → cmd
+// (F238 fix pass, review 2026-12-01).
+export function commandName(word) {
+  return String(word || '').split(/[\\/]/).pop().toLowerCase().replace(/\.exe$/, '')
+}
+
+// The script a shell is handed to run — `bash -c "…"` / `sh -lc '…'`, `pwsh -c …` / `powershell -Command …`,
+// `cmd /c …` (Git Bash: `cmd //c …`) — with the shell that reads it; else null. GE12 / GE13 judge the inside too.
+export function innerScript(words) {
+  const name = commandName(words[0])
+  const after = (re, join) => {
+    const at = words.findIndex((w, i) => i > 0 && re.test(w))
+    if (at < 0 || at + 1 >= words.length) return null
+    return join ? words.slice(at + 1).join(' ') : words[at + 1]
+  }
+  let script = null
+  let tool = null
+  if (['bash', 'sh', 'zsh', 'dash'].includes(name)) { script = after(/^-[a-z]*c$/, false); tool = 'Bash' }
+  else if (name === 'pwsh' || name === 'powershell') { script = after(/^-(c|command)$/i, true); tool = 'PowerShell' }
+  else if (name === 'cmd') { script = after(/^\/{1,2}[ck]$/i, true); tool = 'cmd' }
+  return script ? { script, tool } : null
+}
+
 // Does this python / node script write a code file? The literal path in open(…, 'w') / writeFileSync('…') when there
 // is one; else the path in a variable — `open(p, 'w')` / `Path(p).write_text` / `writeFileSync(p` — is looked up where
 // it's set (`p = 'src/a.ts'`, `p='SPRINT.md'`). Not "any quoted text ending in .mjs": a quoted span inside a long

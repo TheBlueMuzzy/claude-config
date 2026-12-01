@@ -11,6 +11,7 @@ Runs about monthly: the session-start hook says **"BMUZ checkup due"** when `~/.
 
 ## 1. Gather
 Run `bash ~/.claude/config/bmuz/checkup.sh` (read-only; takes about a minute) ①.
+Then run `node ~/.claude/config/bmuz/scripts/claude-md-check.mjs` (read-only, a second): every line of ~/.claude/CLAUDE.md and each project's CLAUDE.md that names a file, folder, hook, hook rule or /command this machine doesn't have ①.
 
 ## 2. Judge each section
 - **Upstream changed (↑):**
@@ -36,6 +37,7 @@ Run `bash ~/.claude/config/bmuz/checkup.sh` (read-only; takes about a minute) �
 - **BMUZ engine (F212):** Claude Code updates stay manual (`autoUpdates: false`). In `~/Documents/dev/bmuz`, `npm run check:version` compares `claude --version` with `claude-version.txt` (the version the engine was tested on). Different → before BMUZ work on the new version, run `npm run check:fast` and `npm run check:headless` there (~5 min, haiku); green → write the new version into `claude-version.txt` and commit; red → keep using the old version and fix the engine first ① (check:fast refuses while they differ).
 - **Unmarked rules:** `node ~/.claude/config/bmuz/hooks/rule-kind.mjs --all` lists every rule line in the skills and BMUZ docs that doesn't say how it happens ①. Offer to convert the ones in BMUZ's own skills (a hook or script step, or a ①/②/③ mark).
 - **Removal pass** (section 9, F187 — gathered by `scripts/removal-pass.mjs` ①; judging ③): the bloat test's other half — a cut needs a reason (consolidating, efficiency, never fired, cried wolf), never just to shrink. For each proposal, say in one line why it may have gone quiet or noisy (another rule covers it? the habit it guarded is gone? its refusals were fixed elsewhere — a gate working — or by nothing?) and offer: cut · merge into another rule · mark `rare: true` · keep. "Silent so far" isn't a proposal yet — just say when the real list starts.
+- **CLAUDE.md pointers** (F239 — gathered by `scripts/claude-md-check.mjs` ①; judging ③): for each broken line, find where the thing went (renamed, moved, retired, only on the other machine) and propose one fix — the new name, or cut the line ③. A line that's right but the script misread it → fix the script and its test (test-scripts `claude-md-check`), not the CLAUDE.md ③. No CLAUDE.md gets edited without Muzzy's OK ③ (consent).
 - **Scan for news (quick):** in the Anthropic plugin marketplace and in the repos in `sources.json`, look for new skills in the areas BMUZ-PLAN cares about. Mention at most 3.
 
 ## 3. Report (one screen, plain English)
@@ -47,6 +49,7 @@ Needs a re-check: <card — what I verified/changed>
 Maybe retire: <skill — why (job never comes up / duplicate)>
 Hook rules that could go: <rule/hook — silent 60 days / cried wolf / off — cut · merge · rare · keep> (or "none yet")
 Fixes: <wiring, sync, broken MCP>
+CLAUDE.md: <file, line n — `pointer` isn't here — proposed fix> (or "every pointer points to something")
 Packages: <per game: ✓ fine / what's risky, outdated count — or "all fine">
 Skill tests: <last run date + result> · <run now? n cases ≈ $x — why (skills changed / new model)>, or "up to date"
 New worth a look: <≤3>
