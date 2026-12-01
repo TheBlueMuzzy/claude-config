@@ -72,7 +72,10 @@ function secretIn(arg, dir) {
   const path = arg.replace(/\\/g, '/')
   const name = basename(path)
   if (!/[*?[]/.test(name)) return ''
-  const re = new RegExp('^' + name.replace(/[.+^${}()|]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$', 'i')
+  const glob = (brackets) => name.replace(brackets ? /[.+^${}()|]/g : /[.+^${}()|[\]]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.')
+  // an unclosed [ is a literal in the shell (and an invalid regex here: a sed pattern crashed this, 2026-12-01)
+  let re
+  try { re = new RegExp('^' + glob(true) + '$', 'i') } catch { re = new RegExp('^' + glob(false) + '$', 'i') }
   const folder = toDir(dirname(path), dir || '.')
   let names = SECRET_NAMES
   try { if (existsSync(folder)) names = readdirSync(folder) } catch {}

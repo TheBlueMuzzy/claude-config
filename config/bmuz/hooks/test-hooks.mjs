@@ -2204,6 +2204,10 @@ function testGuardEditsSafety() {
   expect('fix 5: bash -c \'cat .env\' → blocked', b("bash -c 'cat .env'"), 'deny')
   expect('fix 6: jq .env package.json (.env is the filter) → allowed', b('jq .env package.json'), 'allow')
   expect('fix 6: jq . secrets.json → blocked', b('jq . secrets.json'), 'deny')
+  // 2026-12-01: a sed pattern with an unclosed [ (s/F239\[🔨 F239/…/) crashed GE12's glob reader — an unclosed [ is a literal
+  const noCrash = got => (/rule crashed/.test(got.message) ? { result: 'crash', message: got.message } : got)
+  expect('an unclosed [ in an argument (a sed pattern) → no crash, allowed', noCrash(b("sed -i 's/F239\\[x F239/F239[y F239/' ROADMAP.md")), 'allow')
+  expect('.en[v] (a closed bracket glob) still finds .env → blocked', b('cat .en[v]'), 'deny')
   expect('fix 6: Read .env.production.example → allowed', read(join(proj, '.env.production.example')), 'allow')
   expect('fix 6: Read .env.EXAMPLE → allowed', read(join(proj, '.env.EXAMPLE')), 'allow')
   expect('fix 6: Read secrets.json.template → allowed', read(join(proj, 'secrets.json.template')), 'allow')
