@@ -18,6 +18,7 @@ here and the check follows (it reads every `**Label:**` in the card).
 **Questions:** only decisions Muzzy answers, numbered 1. 2. 3. so he can answer by number, each one a question ending in "?" (options indented under it, Claude's pick first) — or "none"
 **Next:** `/command` — what it will cover · or, while work keeps going on its own: "nothing to type — I keep going: <what's next>"
 ```
+With open **Questions**, **Next** never says "nothing to type": it says "answer 1–N by number" and what Claude does meanwhile (Muzzy, 2026-12-05: "you asked me a question, but then say Next: Nothing to type... which is it?") ③.
 A `/command` under **Next** means "type this when you're ready". Never put one there while helpers are still working — Muzzy reads it as his cue and types it again and again (2026-10-30: five `/develop`s during F168).
 
 Questions are only ones a designer can answer from what he sees, plays or wants — never an engineering choice
