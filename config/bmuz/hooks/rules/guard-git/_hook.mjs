@@ -3,7 +3,7 @@ import { gitCalls, commands } from '../../lib.mjs'
 import { commandCommit, gitStepChecks } from './_shared.mjs'
 
 // The rules checked on each git call, in this order (the first refusal wins — as in the old guard-git.mjs)
-const EACH_CALL = ['GG14', 'GG6', 'GG7', 'GG4', 'GG8', 'GG9', 'GG10', 'GG11', 'GG12', 'GG13', 'GG15', 'GG5', 'GG1', 'GG2', 'GG3']
+const EACH_CALL = ['GG14', 'GG6', 'GG7', 'GG16', 'GG4', 'GG8', 'GG9', 'GG10', 'GG11', 'GG12', 'GG13', 'GG15', 'GG5', 'GG1', 'GG2', 'GG3']
 
 export default {
   hook: 'guard-git',
