@@ -756,6 +756,8 @@ function testHandoffCheck() {
   expect('…`timeout 2h` → sent back (over 20 minutes)', stop([...work, bgCall('timeout 2h npm run check:full'), bgStarted, say(progress(at(0)))]), 'block')
   expect('…`timeout 15m` → allowed', stop([...work, bgCall('timeout 15m bash -c "sleep 60"'), bgStarted, say(progress(at(0)))]), 'allow')
   expect('…a Monitor that runs an hour → sent back', stop([...work, { type: 'user', message: { content: [{ type: 'tool_result', content: 'Monitor started (task mlong, expires in 3600s)' }] } }, say(progress(at(0)))]), 'block')
+  expect('…a Monitor whose notice says "expires in 20m" (Claude Code 2.1.33x) → allowed', stop([...work, { type: 'user', message: { content: [{ type: 'tool_result', content: 'Monitor started (task mmin, expires in 20m unless the source ends first; you get one notice at expiry)' }] } }, say(progress(at(0)))]), 'allow')
+  expect('…a Monitor whose notice says "expires in 30m" → sent back', stop([...work, { type: 'user', message: { content: [{ type: 'tool_result', content: 'Monitor started (task mmin30, expires in 30m unless the source ends first)' }] } }, say(progress(at(0)))]), 'block')
   const asleep = stop([...work, say(progress(at(0)))])
   expect('a waiting progress line with nothing set to wake Claude → sent back', asleep, 'block')
   expect('…says to start a wake-up', { result: /wake-up/.test(asleep.message) ? 'ok' : 'no', message: asleep.message }, 'ok')

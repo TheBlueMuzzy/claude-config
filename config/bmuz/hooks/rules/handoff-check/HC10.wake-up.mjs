@@ -8,8 +8,9 @@ const MAX_SECONDS = 20 * 60
 
 /** How long a running wake-up can last, in seconds (Infinity when nothing caps it). */
 function lengthOf(id, entries, said) {
-  const monitor = said.match(new RegExp(`Monitor started \\(task ${id}, expires in (\\d+)s`))
-  if (monitor) return Number(monitor[1])
+  // Claude Code wrote "expires in 1200s" and, from 2.1.33x, "expires in 20m" — read both (s/m/h)
+  const monitor = said.match(new RegExp(`Monitor started \\(task ${id}, expires in (\\d+)([smh])`))
+  if (monitor) return Number(monitor[1]) * ({ m: 60, h: 3600 }[monitor[2]] ?? 1)
   // the tool call that started this background command: its result names the id; the call itself has the command
   const result = entries.flatMap(e => (e.type === 'user' && Array.isArray(e.message?.content) ? e.message.content : []))
     .find(c => c.type === 'tool_result' && JSON.stringify(c.content ?? '').includes(`with ID: ${id}`))
