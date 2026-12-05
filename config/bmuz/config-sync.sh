@@ -16,7 +16,7 @@ DIRS="agents config references skills"
 # Machine-specific or auto-made files that must never sync
 # skills/.trash is Claude Code's own bin for removed skills (seen 2026-12-05) — never synced
 # obsidian-vault lives only in the repo on purpose (OBSIDIAN.md copies it into dev/.obsidian on a new machine)
-NOISE='/skills: \.trash|/skills/\.trash|active-project\.json|last-checkup|/skills/synced/|node_modules|\.last-complete-round|obsidian-vault|/evals/results|/evals: results'
+NOISE='/skills: \.trash|skills/\.trash|active-project\.json|last-checkup|/skills/synced/|node_modules|\.last-complete-round|obsidian-vault|/evals/results|/evals: results'
 
 list_changes() {
   for f in $FILES; do
