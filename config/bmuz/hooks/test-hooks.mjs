@@ -1050,6 +1050,9 @@ function testPlanLint() {
   expect('F185: a long "Reviewed through:" line (over ~400) → told, history to archive/log.md', says(edit('STATE.md', state.replace('Doing F02.', `Doing F02.\nReviewed through: abc1234 ${'· before: x '.repeat(50)}`)), /Reviewed through:" line is \d+ characters.*archive\/log\.md/), 'ok')
   expect('F185: …a short one (the latest commit + what was checked) → quiet, and it isn\'t counted in RESUME HERE\'s size', edit('STATE.md', state.replace('Doing F02.', `Doing F02. ${'x'.repeat(1300)}\nReviewed through: abc1234 (sprint 4, checked: tests 9/9)`)), 'allow')
   edit('STATE.md', state)
+  // PL33 (2026-12-06): SPRINT.md is read whole by /sprint and /develop
+  expect('PL33: SPRINT.md over ~200 KB → told to close the sprint or archive the notes', says(edit('SPRINT.md', `${sprint}Notes: ${'x'.repeat(200001)}\n`), /SPRINT\.md is \d+ KB.*archive/), 'ok')
+  expect('PL33: …a normal one → quiet', edit('SPRINT.md', sprint), 'allow')
   // F80: the checks that used to be "remember to…"
   const add = (line) => roadmap.replace('```mermaid', `${line}\n\`\`\`mermaid`)
   const ready = editAndEnd('ROADMAP.md', add('- ⏳ F04 🎮 Pile — must · needs: F01'))

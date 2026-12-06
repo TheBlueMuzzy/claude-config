@@ -10,7 +10,7 @@ export const LISTING = '.planning/' // texts[LISTING] = the folder's entries (th
 
 // The rules per plan file, in the order their problems are listed
 const ROADMAP_RULES = ['PL11', 'PL18', 'PL17', 'PL15', 'PL6', 'PL5', 'PL20', 'PL14']
-const SPRINT_RULES = ['PL16', 'PL4', 'PL3', 'PL12', 'PL2', 'PL22', 'PL9', 'PL23']
+const SPRINT_RULES = ['PL16', 'PL4', 'PL3', 'PL12', 'PL2', 'PL22', 'PL9', 'PL23', 'PL33']
 const BUG_RULES = ['PL11', 'PL24', 'PL25', 'PL26', 'PL27', 'PL10']
 const STATE_RULES = ['PL28', 'PL8', 'PL29', 'PL30', 'PL7']
 export const LINT_RULES = [...new Set([...ROADMAP_RULES, ...SPRINT_RULES, ...BUG_RULES, ...STATE_RULES, 'PL19'])]
