@@ -22,7 +22,7 @@ export default {
     const root = rootOf(commit)
     if (!root) return
     const r = fwd(root).toLowerCase()
-    if (!r.startsWith(DEV + '/') || r.includes('/.scratch/') || r.includes('/collabs/') || r.includes('/node_modules/')) return
+    if (!r.startsWith(DEV + '/') || r.includes('/.scratch/') || r.includes('/collabs/') || r.endsWith('/apps/mi-slides') /* Muzzy 2026-12-06: may be work-owned, stays without */ || r.includes('/node_modules/')) return
     if (['LICENSE', 'LICENSE.md', 'LICENSE.txt'].some(f => existsSync(join(root, f)))) return
     deny(`Blocked: this project has no LICENSE (Muzzy's law, 2026-12-06: every project gets one when its git is created). Copy ${fwd(TEMPLATE)} to the project root as LICENSE, fill in <YEAR> (the first commit's year) and <PROJECT>, add a line to README.md ("© <year> MuzzyMade. All rights reserved — see LICENSE."), commit it with the rest.`)
   },
