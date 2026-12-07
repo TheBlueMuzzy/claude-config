@@ -1295,7 +1295,7 @@ async function testReleaseStageChecks() {
   expect('release-check.mjs alpha → writes the alpha list (Devices, First-time player, Store page, Privacy…), no beta / 1.0 lines', made.code === 0 && /^# Release check — alpha/.test(alpha) && /Devices:/.test(alpha) && /First-time player:/.test(alpha) && /Store page:/.test(alpha) && /Privacy and age rating:/.test(alpha) && !/^- \[.\] \[(beta\+|1\.0)\]/m.test(alpha), made.out + alpha)
   write(file, alpha.replace('- [ ] Devices: <', '- [x] Devices: <'))
   const blank = release(game, 'stage', 'Alpha', '--stage=alpha', '--dry-run')
-  expect('untouched list → refused, each line named once (ticked but unfilled = "isn\'t filled in")', blank.code === 1 && /"Devices" isn't filled in/.test(blank.out) && /"First-time player" isn't filled in/.test(blank.out) && (blank.out.match(/release checklist: "/g) || []).length === 8, blank.out)
+  expect('untouched list → refused, each line named once (ticked but unfilled = "isn\'t filled in")', blank.code === 1 && /"Devices" isn't filled in/.test(blank.out) && /"First-time player" isn't filled in/.test(blank.out) && (blank.out.match(/release checklist: "/g) || []).length === 9 && /"Security" isn't filled in/.test(blank.out), blank.out)
   write(file, alpha)
   const again = script('release-check.mjs', ['alpha'], { cwd: game })
   expect('…run again → the edited list is kept, not overwritten', /already there/.test(again.out), again.out)
@@ -1332,6 +1332,20 @@ async function testReleaseStageChecks() {
   const skipped = release(beta, 'stage', 'Beta', '--stage=beta', '--no-release-check-ok')
   const body = sh(beta, 'log', '-1', '--format=%B')
   expect('--no-release-check-ok (Muzzy\'s call) → released, on record in the commit body', skipped.code === 0 && /Released with: --no-release-check-ok \(beta: 1 release-check item open\)/.test(body), `${skipped.out}\n${body}`)
+
+  // Security pass 2026-12-07: no release (any kind) ships a key — in the files git keeps or the built folder.
+  // Fake keys are built from pieces so this file never holds one whole.
+  const leaky = ready('leaky')
+  write(join(leaky, 'src', 'config.ts'), `export const KEY = '${'AKIA' + 'Q7'.repeat(8)}'\n`)
+  write(join(leaky, 'tests', 'scan.test.mjs'), `const fake = '${'AKIA' + 'Q7'.repeat(8)}'\n`)
+  commitArt(leaky)
+  const leak = release(leaky, 'update', 'x', '--dry-run')
+  expect('a key in a tracked code file → any release refused, naming the file (test files skipped)', leak.code === 1 && /src\/config\.ts — looks like an AWS access key/.test(leak.out) && !/scan\.test\.mjs/.test(leak.out), leak.out)
+  const built = ready('built')
+  write(join(built, '.gitignore'), 'dist/\n'); commitArt(built)
+  write(join(built, 'dist', 'assets', 'main.js'), `var k="${'sk' + '_live_' + 'x9Y8'.repeat(6)}"\n`)
+  const shipped = release(built, 'update', 'x', '--dry-run')
+  expect('a key in the built folder (dist/, untracked) → refused', shipped.code === 1 && /dist\/assets\/main\.js — looks like a Stripe live secret key/.test(shipped.out), shipped.out)
 
   // 1.0 (a major release): the name check + press kit
   const gold = ready('gold', '1.0')

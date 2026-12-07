@@ -126,6 +126,29 @@ export function stopVerdict(hook, input, problems, { max = 3 } = {}) {
   say({ decision: 'block', reason: problems })
 }
 
+// --- secrets inside files (security pass 2026-12-07) ------------------------------
+// Keys and tokens that have a fixed, recognisable shape (security pass 2026-12-07). Only shapes that are almost never
+// anything else — this list blocks commits (GG6) and releases (release.mjs), so a false alarm costs real time.
+// [pattern, plain name]. Test files are skipped by SECRET_SCAN_SKIP (they carry fake keys on purpose).
+export const SECRET_PATTERNS = [
+  [/AKIA[0-9A-Z]{16}/, 'an AWS access key'],
+  [/-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----/, 'a private key'],
+  [/\bgh[pousr]_[A-Za-z0-9]{36,}/, 'a GitHub token'],
+  [/\bgithub_pat_[A-Za-z0-9_]{40,}/, 'a GitHub token'],
+  [/\bsk-ant-[A-Za-z0-9_-]{24,}/, 'an Anthropic API key'],
+  [/\bsk-(?:proj-)?[A-Za-z0-9_-]{32,}/, 'an API secret key'],
+  [/\b[rs]k_live_[A-Za-z0-9]{20,}/, 'a Stripe live secret key'],
+  [/\bwhsec_[A-Za-z0-9]{24,}/, 'a webhook signing secret'],
+  [/\bAIza[0-9A-Za-z_-]{35}/, 'a Google API key'],
+  [/\bxox[abprs]-[A-Za-z0-9-]{10,}/, 'a Slack token'],
+]
+export const SECRET_SCAN_SKIP = /(^|\/)(tests?|__tests__|fixtures?|node_modules)\/|\.(test|spec)\.[cm]?[jt]sx?$|\.(png|jpe?g|webp|gif|avif|mp3|ogg|wav|m4a|flac|woff2?|ttf|otf|glb|gltf|fbx|obj|zip|pdf|ico|map)$/i
+// The first key shape found in a piece of text → its plain name, else null.
+export function secretIn(text) {
+  for (const [re, what] of SECRET_PATTERNS) if (re.test(text)) return what
+  return null
+}
+
 // --- files that must never be committed (F78) ------------------------------------
 // One list for guard-git (refuses the commit), save.mjs (refuses the save) and GE12 (refuses reading it): .env files,
 // keys (*.pem, *.key, ssh's id_rsa / id_ed25519 / id_ecdsa / id_dsa — not the .pub halves), credentials.json and

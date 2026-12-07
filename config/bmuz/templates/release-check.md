@@ -11,6 +11,7 @@
 - [ ] Sound and settings: <played with sound on and off; volume, reduce motion and every Settings row tried>
 - [ ] Store page: <where the store page / itch page is, and that its screenshots were retaken after the last stage>
 - [ ] Privacy and age rating: <TDD §7 says what the game collects and stores for this platform, the privacy note link works, the age rating chosen>
+- [ ] Security: <the 15 checks in ~/.claude/references/security-checks.md walked for this build — per number, "doesn't apply (why)" or how it's covered>
 - [ ] Credits: <the Credits screen shows every 🟡 credit and the open-source licences link>
 - [ ] [beta+] No stand-in art: <every picture, sound and font is the real one — none marked stand-in in credits.json, no (stand-in) tasks left>
 - [ ] [beta+] Bugs: <no open P0 or P1, and every P2 left is in the patch notes' Known issues>

@@ -1411,6 +1411,29 @@ function testGuardGitSafety() {
   writeFileSync(join(repo, 'id_rsa'), 'x\n')
   expect('F238: an id_rsa key → blocked', g('git add -A && git commit -m "wip"'), 'deny')
   rmSync(join(repo, 'id_rsa'))
+  // Security pass 2026-12-07: GG6 also reads what's INSIDE the files — a key pasted into code is as bad as a .env.
+  // Fake keys are built from pieces so this file never holds one whole (GitHub push protection would flag it).
+  const leaks = [
+    ['an AWS key', 'AKIA' + 'Q7'.repeat(8)],
+    ['a GitHub token', 'ghp' + '_' + 'a1B2'.repeat(9)],
+    ['a Stripe live key', 'sk' + '_live_' + 'x9Y8'.repeat(6)],
+    ['a Google API key', 'AIza' + 'Sy' + 'b3C4d5'.repeat(6).slice(0, 33)],
+    ['an Anthropic key', 'sk-' + 'ant-' + 'api03-' + 'z8W7'.repeat(8)],
+    ['a private key block', '-----BEGIN ' + 'PRIVATE KEY-----'],
+  ]
+  for (const [what, key] of leaks) {
+    writeFileSync(join(repo, 'config.ts'), `export const KEY = '${key}'\n`)
+    const r = g('git add -A && git commit -m "wip"')
+    expect(`content scan: ${what} inside a code file → blocked`, r, 'deny')
+    rmSync(join(repo, 'config.ts'))
+  }
+  writeFileSync(join(repo, 'config.ts'), "export const HOST = 'my-game.example.workers.dev'\nconst sk_live = 'not a key'\n")
+  expect('content scan: ordinary code → allowed', g('git add -A && git commit -m "wip"'), 'allow')
+  rmSync(join(repo, 'config.ts'))
+  mkdirSync(join(repo, 'tests'), { recursive: true })
+  writeFileSync(join(repo, 'tests', 'scan.test.mjs'), `const fake = '${'AKIA' + 'Q7'.repeat(8)}'\n`)
+  expect('content scan: a fake key in a test file → allowed (tests need them)', g('git add -A && git commit -m "wip"'), 'allow')
+  rmSync(join(repo, 'tests'), { recursive: true })
   mkdirSync(join(repo, '.playwright-mcp')); writeFileSync(join(repo, '.playwright-mcp', 'shot.png'), 'x')
   const pw = g('git add -A && git commit -m "wip"')
   expect('.playwright-mcp/ leftovers in the commit → blocked', pw, 'deny')

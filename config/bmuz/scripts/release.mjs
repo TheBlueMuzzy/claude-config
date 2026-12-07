@@ -41,7 +41,7 @@ import { defaultBranch } from '../hooks/lib.mjs'
 import { readBugs, isOpenBug, readRoadmap, readSprint } from '../templates/ppp/plan-reader.mjs'
 import { notesFile, itchFile, notesPath, notesProblems, draftNotes, changelogEntry, addToChangelog, itchText } from './notes.mjs'
 import { checkDeps, noticesText, summaryLines } from './deps-check.mjs'
-import { checkFile, releaseCheckProblems, stageRank } from './release-check.mjs'
+import { checkFile, releaseCheckProblems, secretsInRelease, stageRank } from './release-check.mjs'
 import { usesCrashMaps, deployEnv, releaseMaps } from './crash-maps.mjs'
 
 const KINDS = { update: 2, milestone: 1, stage: 1, major: 0 } // which part of X.Y.Z goes up
@@ -105,6 +105,9 @@ const leftoverMaps = changedFiles(root).filter(f => f.status === '??' && isMap(f
 if (leftoverMaps.length) fail(`crash maps left over from a local check build (not the release build):\n${[...new Set(leftoverMaps.map(f => f.split('/').slice(0, 2).join('/')))].map(l => `    ${l}/`).join('\n')}`, 'delete them — they\'re test output (the release\'s own maps are built after the release commit, with the deploy\'s settings)')
 const code = dirty.filter(f => !/^\.planning\//.test(f) && !/\.md$/i.test(f) && f !== NOTICES && !leftoverMaps.includes(f))
 if (code.length) fail(`there's uncommitted code — a release commit holds only the version change and plan notes:\n${code.slice(0, 8).map(l => `    ${l}`).join('\n')}`, 'commit it on the work branch (or /save) first')
+// Security pass 2026-12-07: no release ships a key (no override — a leaked key has to be replaced, not waved through)
+const keys = secretsInRelease(root)
+if (keys.length) fail(`what ships holds ${keys.length > 1 ? `${keys.length} things that look` : 'something that looks'} like a secret key:\n${keys.slice(0, 8).map(l => `    ${l}`).join('\n')}`, 'move the key to the server (a Worker secret / .dev.vars, never a VITE_ value — Vite puts those in the page); if it ever left this machine, replace it at the provider: deleting it isn\'t enough')
 const branch = git(root, 'rev-parse', '--abbrev-ref', 'HEAD')
 const main = defaultBranch(root)
 if (main && branch !== main) fail(`on "${branch}", not ${main} — /deliver merges the work branch into ${main} first`, `node ~/.claude/config/bmuz/scripts/merge.mjs ${branch}`)

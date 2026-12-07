@@ -3,9 +3,11 @@
 // The list is `.planning/archive/release-checks/<stage>.md`, made from templates/release-check.md; every line for the
 // stage must be filled in and ticked. release.mjs runs these checks for every stage release (gate F83).
 //   node ~/.claude/config/bmuz/scripts/release-check.mjs <alpha|beta|1.0>   writes that stage's checklist (never over one)
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { SECRET_SCAN_SKIP, secretIn } from '../hooks/lib.mjs'
 
 const TEMPLATE = join(import.meta.dirname, '..', 'templates', 'release-check.md')
 export const checkFile = (stage) => `.planning/archive/release-checks/${stage}.md`
@@ -102,6 +104,26 @@ export function releaseCheckProblems(root, stage) {
     if (art.length) problems.push([`stand-in art left in a ${stage} (${art.length}):\n${art.slice(0, 12).map(a => `    ${a}`).join('\n')}${art.length > 12 ? `\n    … and ${art.length - 12} more` : ''}`, 'swap in the real art (or, if it IS final, take "stand-in" out of its credits entry / file name)'])
   }
   return problems
+}
+
+// Security pass 2026-12-07: keys in what ships — every file git keeps, plus the built folder (dist/ or build/, which
+// players download whole). Same key shapes as the commit guard GG6 (hooks lib SECRET_PATTERNS); test files skipped.
+// → ["src/config.ts — looks like an AWS access key", …]
+export function secretsInRelease(root) {
+  const tracked = (spawnSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).stdout || '').split('\0').filter(Boolean)
+  const built = []
+  for (const out of ['dist', 'build']) for (const f of walk(join(root, out))) built.push(relative(root, f).split('\\').join('/'))
+  const found = []
+  for (const f of new Set([...tracked, ...built])) {
+    if (SECRET_SCAN_SKIP.test(f)) continue
+    try {
+      const at = join(root, f)
+      if (statSync(at).size > 5_000_000) continue
+      const what = secretIn(readFileSync(at, 'utf8'))
+      if (what) found.push(`${f} — looks like ${what}`)
+    } catch { /* gone or unreadable — nothing to ship */ }
+  }
+  return found
 }
 
 // Writes the stage's checklist from the template (never over an existing one). → the path, or null if it was there
