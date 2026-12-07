@@ -16,6 +16,7 @@ One line per rule. Each rule's reason, in Muzzy's own words: `references/claude-
 ## Projects
 - Everything lives under `~/Documents/dev/` (user Muzzy on the PC, joebr on the laptop); the project list + rules: `dev/HUB.md`
 - One project = one folder = one GitHub repo, everything inside; never code in Google Drive; board games live in Drive `Boardgames\` ③
+- LAW: every project is public with a © MuzzyMade all-rights-reserved LICENSE + README line from its first commit (`config/bmuz/templates/LICENSE`) ① (guard-git GG17 refuses any commit without it; collabs/ and .scratch/ excepted)
 - "cd <project>" → fuzzy-match it under `~/Documents/dev/` and cd there ("roll better" → games/roll-better, "eps" → games/escape-pod-scramble) ③
 
 ## BMUZ — how we make games

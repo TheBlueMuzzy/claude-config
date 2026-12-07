@@ -15,7 +15,7 @@ here and the check follows (it reads every `**Label:**` in the card).
 **Try it:** PC link · phone link · live link · planner (PPP) link — or "nothing to try: <why>"
 **Proof:** the checks that ran (with results) + what the screenshots showed
 **Your to-dos:** things only Muzzy can do (say yes in another window, try it on the phone, play a round) — or "none"
-**Questions:** only decisions Muzzy answers, numbered 1. 2. 3. so he can answer by number, each one a question ending in "?" (options indented under it, Claude's pick first) — or "none"
+**Questions:** only decisions Muzzy answers, numbered 1. 2. 3. so he can answer by number, each one a question ending in "?" — or "none". Each question is self-contained: it says in a few plain words what it's about (e.g. what the feature does) and quotes the thing being asked about in full (the wording, the value, the file's content) — never "the lines in my last message". Options are lettered under it, 1.a 1.b 1.c, Claude's pick first, and EVERY option carries its reasoning: the upside first, then the drawbacks (Muzzy, 2026-12-06: "i don't understand 1. i don't know why you are asking that, or what the benefits and drawback to either path are… you should probably include it where you are asking")
 **Next:** `/command` — what it will cover · or, while work keeps going on its own: "nothing to type — I keep going: <what's next>"
 ```
 With open **Questions**, **Next** never says "nothing to type": it says "answer 1–N by number" and what Claude does meanwhile (Muzzy, 2026-12-05: "you asked me a question, but then say Next: Nothing to type... which is it?") ③.
