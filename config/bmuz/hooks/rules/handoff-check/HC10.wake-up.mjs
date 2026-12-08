@@ -2,9 +2,7 @@
 // or a Monitor. Started = its tool result in the session; over = its task notice (completed, failed, …) or a TaskStop.
 import { readFileSync } from 'node:fs'
 import { isProgressLine } from './_shared.mjs'
-
-// tuning-ok: Muzzy's cap on a check-in (2026-11-08) — the longest a session may go without looking at running work
-const MAX_SECONDS = 20 * 60
+import { timeoutSeconds, WAKE_MAX_SECONDS as MAX_SECONDS } from '../../lib.mjs'
 
 /** How long a running wake-up can last, in seconds (Infinity when nothing caps it). */
 function lengthOf(id, entries, said) {
@@ -16,9 +14,7 @@ function lengthOf(id, entries, said) {
     .find(c => c.type === 'tool_result' && JSON.stringify(c.content ?? '').includes(`with ID: ${id}`))
   const call = result && entries.flatMap(e => (e.type === 'assistant' && Array.isArray(e.message?.content) ? e.message.content : []))
     .find(c => c.type === 'tool_use' && c.id === result.tool_use_id)
-  const capped = String(call?.input?.command ?? '').match(/(?:^|[;&|(\s])timeout\s+(\d+)([smh]?)(?=\s)/)
-  if (!capped) return Infinity
-  return Number(capped[1]) * ({ m: 60, h: 3600 }[capped[2]] ?? 1)
+  return timeoutSeconds(call?.input?.command)
 }
 
 export default {

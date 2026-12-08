@@ -2248,6 +2248,23 @@ function testGuardEditsSafety() {
   expect('fix 6: Read .env.production.example → allowed', read(join(proj, '.env.production.example')), 'allow')
   expect('fix 6: Read .env.EXAMPLE → allowed', read(join(proj, '.env.EXAMPLE')), 'allow')
   expect('fix 6: Read secrets.json.template → allowed', read(join(proj, 'secrets.json.template')), 'allow')
+
+  // GE14 shell.wake-up-capped (2026-12-08, Muzzy "yes fix it"): a background wait with no `timeout` ≤ 20 min is refused
+  // when it STARTS — before, only HC10 caught it, after the hand-off was written, so Muzzy read the message twice
+  const bg = (cmd) => runHook('guard-edits.mjs', { cwd: proj, tool_name: 'Bash', tool_input: { command: cmd, run_in_background: true } })
+  const bgPs = (cmd) => runHook('guard-edits.mjs', { cwd: proj, tool_name: 'PowerShell', tool_input: { command: cmd, run_in_background: true } })
+  const loop = 'for i in $(seq 1 120); do [ -f done ] && exit 0; sleep 10; done'
+  expect('GE14: a background counting loop with no timeout (what slipped) → blocked', bg(loop), 'deny')
+  expect('GE14: …the refusal names the form that works', says(bg(loop), /timeout 1200/), 'ok')
+  expect('GE14: an `until … sleep` wait with no timeout → blocked', bg('until [ -f done ]; do sleep 30; done'), 'deny')
+  expect('GE14: a bare `sleep 600` in the background → blocked', bg('sleep 600'), 'deny')
+  expect('GE14: PowerShell Start-Sleep loop in the background → blocked', bgPs('while (-not (Test-Path done)) { Start-Sleep 30 }'), 'deny')
+  expect('GE14: `timeout 1200 bash -c "until …"` → allowed', bg("timeout 1200 bash -c 'until [ -f done ]; do sleep 30; done'"), 'allow')
+  expect('GE14: `timeout 15m …` → allowed', bg("timeout 15m bash -c 'until [ -f done ]; do sleep 30; done'"), 'allow')
+  expect('GE14: `timeout 2h …` (over 20 min) → blocked', bg("timeout 2h bash -c 'until [ -f done ]; do sleep 30; done'"), 'deny')
+  expect('GE14: a background dev server (no wait in it) → allowed', bg('npm run dev -- --host'), 'allow')
+  expect('GE14: the same loop in the foreground → allowed (it blocks the turn, not a wake-up)', b('until [ -f x ]; do sleep 1; done'), 'allow')
+  expect('GE14: "sleep" only inside a commit message → allowed', bg('git commit -m "sleep until done"'), 'allow')
   rmSync(root, { recursive: true, force: true })
 }
 

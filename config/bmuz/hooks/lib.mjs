@@ -647,3 +647,16 @@ export async function askAddress(url, ms, { health = false } = {}) {
   const room = status === 200 ? 'up' : status === 404 && !cloudflareError ? 'old' : status === 'slow' ? 'slow' : 'down'
   return { status: cloudflareError ? `no such server (Cloudflare error ${cloudflareError})` : status, room }
 }
+
+// The time limit a command puts on itself with `timeout N` (s / m / h; plain = seconds), in seconds — Infinity when
+// nothing caps it. Shared by HC10 (a hand-back's wake-up must end within 20 min) and GE14 (an uncapped background
+// wait is refused when it starts), so the two never disagree (Muzzy 2026-12-08, "yes fix it": a wait HC10 didn't
+// recognise sent a finished hand-off back, and he read the message twice).
+export function timeoutSeconds(command) {
+  const capped = String(command ?? '').match(/(?:^|[;&|(\s])timeout\s+(\d+)([smh]?)(?=\s)/)
+  if (!capped) return Infinity
+  return Number(capped[1]) * ({ m: 60, h: 3600 }[capped[2]] ?? 1)
+}
+
+// tuning-ok: Muzzy's cap on a check-in (2026-11-08) — the longest a wake-up may run before Claude looks at the work
+export const WAKE_MAX_SECONDS = 20 * 60
