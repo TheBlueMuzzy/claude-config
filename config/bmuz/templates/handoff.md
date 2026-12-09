@@ -21,6 +21,8 @@ here and the check follows (it reads every `**Label:**` in the card).
 With open **Questions**, **Next** never says "nothing to type": it says "answer 1–N by number" and what Claude does meanwhile (Muzzy, 2026-12-05: "you asked me a question, but then say Next: Nothing to type... which is it?") ③.
 A `/command` under **Next** means "type this when you're ready". Never put one there while helpers are still working — Muzzy reads it as his cue and types it again and again (2026-10-30: five `/develop`s during F168).
 
+A feature's name isn't enough on its own: the first time a card (or progress line) mentions a feature, a few plain words after it say what it does for him or what went wrong that it fixes — e.g. "F246 — A correction reaches every copy (when you correct a rule, BMUZ finds the other places the old rule is still written)". HC2 checks the name; this part is judgement (Muzzy, 2026-12-08: "I must have just lost track of what each FXXX was because I don't really see them defined too often") ③.
+
 Questions are only ones a designer can answer from what he sees, plays or wants — never an engineering choice
 (how it's built, where a check runs, which verdict on a code audit): Claude decides those, says so in Done, and logs
 why (Muzzy, 2026-11-04: "remember, i don't really understand this level of technical decisions") ③.
