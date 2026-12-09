@@ -2,10 +2,16 @@
 // or a Monitor. Started = its tool result in the session; over = its task notice (completed, failed, …) or a TaskStop.
 import { readFileSync } from 'node:fs'
 import { isProgressLine } from './_shared.mjs'
-import { timeoutSeconds, WAKE_MAX_SECONDS as MAX_SECONDS } from '../../lib.mjs'
+import { timeoutSeconds, WAKE_MAX_SECONDS as MAX_SECONDS, watchesMuzzy } from '../../lib.mjs'
 
 /** How long a running wake-up can last, in seconds (Infinity when nothing caps it). */
 function lengthOf(id, entries, said) {
+  // a watch on Muzzy's live session (.bmuz/journal.jsonl) waits on him, not on a helper: it counts however long it runs
+  const startResult = entries.flatMap(e => (e.type === 'user' && Array.isArray(e.message?.content) ? e.message.content : []))
+    .find(c => c.type === 'tool_result' && [`with ID: ${id}`, `Monitor started (task ${id},`].some(s => JSON.stringify(c.content ?? '').includes(s)))
+  const startCall = startResult && entries.flatMap(e => (e.type === 'assistant' && Array.isArray(e.message?.content) ? e.message.content : []))
+    .find(c => c.type === 'tool_use' && c.id === startResult.tool_use_id)
+  if (watchesMuzzy(startCall?.input?.command)) return 0
   // Claude Code wrote "expires in 1200s" and, from 2.1.33x, "expires in 20m" — read both (s/m/h)
   const monitor = said.match(new RegExp(`Monitor started \\(task ${id}, expires in (\\d+)([smh])`))
   if (monitor) return Number(monitor[1]) * ({ m: 60, h: 3600 }[monitor[2]] ?? 1)

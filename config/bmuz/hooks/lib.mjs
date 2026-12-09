@@ -660,3 +660,8 @@ export function timeoutSeconds(command) {
 
 // tuning-ok: Muzzy's cap on a check-in (2026-11-08) — the longest a wake-up may run before Claude looks at the work
 export const WAKE_MAX_SECONDS = 20 * 60
+
+// A watch on Muzzy's own live BMUZ session (a game's .bmuz/journal.jsonl): it waits on HIM, not on a helper that can
+// hang, so it needs no 20-minute cap. Capped, it woke Claude every 20 min to re-post the same card while he was away
+// (Muzzy, 2026-12-08: "it's highly repetitive, and makes it difficult for me to know which bit to look at")
+export const watchesMuzzy = command => /\.bmuz[\/\\]journal\.jsonl/.test(String(command ?? ''))

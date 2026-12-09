@@ -1,4 +1,4 @@
-import { timeoutSeconds, WAKE_MAX_SECONDS } from '../../lib.mjs'
+import { timeoutSeconds, WAKE_MAX_SECONDS, watchesMuzzy } from '../../lib.mjs'
 
 // A wait = something that sleeps until later: sleep / Start-Sleep, alone or in an until / while / for loop.
 const WAITS = /(^|[^\w-])(sleep|Start-Sleep)\b/i
@@ -16,6 +16,7 @@ export default {
     // a commit message's words ("sleep until done") are not a wait
     const text = String(shell || '').replace(/\s-m\s+("(?:\\.|[^"\\])*"|'[^']*')/g, ' ')
     if (!WAITS.test(text)) return
+    if (watchesMuzzy(text)) return // waits on Muzzy's live session, not on a helper (lib watchesMuzzy)
     const limit = timeoutSeconds(text)
     if (limit <= WAKE_MAX_SECONDS) return
     const mins = WAKE_MAX_SECONDS / 60

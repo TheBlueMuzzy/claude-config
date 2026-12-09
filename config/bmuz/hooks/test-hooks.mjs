@@ -2265,6 +2265,7 @@ function testGuardEditsSafety() {
   expect('GE14: a background dev server (no wait in it) → allowed', bg('npm run dev -- --host'), 'allow')
   expect('GE14: the same loop in the foreground → allowed (it blocks the turn, not a wake-up)', b('until [ -f x ]; do sleep 1; done'), 'allow')
   expect('GE14: "sleep" only inside a commit message → allowed', bg('git commit -m "sleep until done"'), 'allow')
+  expect("GE14: a watch on Muzzy's live session (.bmuz/journal.jsonl), no timeout → allowed (waits on him, not a helper)", bg('cd games/x && until [ -f .bmuz/journal.jsonl ]; do sleep 5; done'), 'allow')
   rmSync(root, { recursive: true, force: true })
 }
 
