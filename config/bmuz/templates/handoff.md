@@ -23,6 +23,8 @@ A `/command` under **Next** means "type this when you're ready". Never put one t
 
 A feature's name isn't enough on its own: the first time a card (or progress line) mentions a feature, a few plain words after it say what it does for him or what went wrong that it fixes — e.g. "F246 — A correction reaches every copy (when you correct a rule, BMUZ finds the other places the old rule is still written)". HC2 checks the name; this part is judgement (Muzzy, 2026-12-08: "I must have just lost track of what each FXXX was because I don't really see them defined too often") ③.
 
+A card that sends Muzzy to play or test in another window (a live look, `bmuz go`) starts the watch in the SAME turn, before the card: a Monitor on that project's `.bmuz/journal.jsonl` (blocked, bug, check.ran fails, deviations, answers), and the card says "I'm watching it". Each problem it shows is noted and fixed (or logged) as it happens, not after he reports back (Muzzy, 2026-12-08: "you gave me the task to open the new CLI and start working, but you are meant to be watching it. and you aren't.") ③.
+
 Questions are only ones a designer can answer from what he sees, plays or wants — never an engineering choice
 (how it's built, where a check runs, which verdict on a code audit): Claude decides those, says so in Done, and logs
 why (Muzzy, 2026-11-04: "remember, i don't really understand this level of technical decisions") ③.
