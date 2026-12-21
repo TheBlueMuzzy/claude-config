@@ -34,6 +34,7 @@ All code projects live here: `C:\Users\Muzzy\Documents\dev\`
 ## Research — `dev\research\`
 | mahjong | [mahjong-research](https://github.com/TheBlueMuzzy/mahjong-research) (private) |
 |---|---|
+| dawngate | [dawngate-research](https://github.com/TheBlueMuzzy/dawngate-research) (private) — game data + best Hunter (jungle) loadouts/builds |
 
 ## Collabs — `dev\collabs\` (other people's repos)
 | joust-because | [JoustBecause](https://github.com/ShermanMeredith/JoustBecause) — with Sherman Meredith, Unreal 5.3 |
