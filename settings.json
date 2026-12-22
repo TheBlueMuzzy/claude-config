@@ -7,7 +7,8 @@
       "Edit(~/.claude/config/bmuz/hooks/**)",
       "Edit(~/.claude/config/bmuz/scripts/**)",
       "Edit(~/.claude/skills/deliver/**)",
-      "Edit(~/.claude/skills/release/**)"
+      "Edit(~/.claude/skills/release/**)",
+      "mcp__claude-in-chrome__javascript_tool"
     ],
     "deny": [
       "mcp__claude_ai_Gmail",
