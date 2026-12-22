@@ -30,6 +30,7 @@ All code projects live here: `C:\Users\Muzzy\Documents\dev\`
 | mi-slides | [MI-Slides](https://github.com/TheBlueMuzzy/MI-Slides) | [open](https://thebluemuzzy.github.io/MI-Slides/) |
 | my-first-baby | [my-first-baby](https://github.com/TheBlueMuzzy/my-first-baby) | [open](https://thebluemuzzy.github.io/my-first-baby/) |
 | feedly-to-discord | [feedly-to-discord](https://github.com/TheBlueMuzzy/feedly-to-discord) | posts to private Discord #feedly-* channels (no page) |
+| illustrator-color-kit | [illustrator-color-kit](https://github.com/TheBlueMuzzy/illustrator-color-kit) (private) | Illustrator: Pantone C library, closest-Pantone script, Card / 2k Frame presets — STATE.md |
 
 ## Research — `dev\research\`
 | mahjong | [mahjong-research](https://github.com/TheBlueMuzzy/mahjong-research) (private) |
