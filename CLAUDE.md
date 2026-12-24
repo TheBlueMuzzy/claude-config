@@ -56,7 +56,7 @@ Muzzy may type the command or say it in plain English — treat both the same.
 - Old GSD projects (`.planning/PROJECT.md`, `phases/`) get converted the first time we work in them ③ (PROJECT-FILES)
 
 ## Laptop ↔ Desktop
-- Session start pulls and shows ▶ RESUME HERE and this machine's to-do — do the to-do first, one item at a time; SYNC FAILED → explain plainly and stop until sorted ① (session-start.sh)
+- Session start pulls and shows ▶ RESUME HERE and this machine's to-do — do the to-do first, one item at a time; SYNC FAILED → explain plainly and stop until sorted ① (session-start.sh) · a plan change that makes the other machine's to-do item pointless → edit that item in HUB.md the same day ③
 - Session end (done, bed, switching machines) → /save, then "pushed — safe to switch machines" ① (stop-unsaved)
 - A project missing here → clone it into its `dev/` folder ③ · auto-memory isn't synced — what a project needs goes in its STATE.md ③
 
